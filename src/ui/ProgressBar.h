@@ -24,9 +24,9 @@ private:
     std::string valueFormat;
 
     // 스타일 설정
-    char fillChar = '█';
-    char emptyChar = '░';
-    char borderChar = '│';
+    char fillChar = '#';
+    char emptyChar = '-';
+    char borderChar = '|';
 
     // 애니메이션
     bool animated = true;
@@ -137,7 +137,7 @@ public:
         // 퍼센트 표시
         drawPercentage();
 
-        wrefresh(window);
+        wnoutrefresh(window);
     }
 
     /**
@@ -316,12 +316,12 @@ public:
         int barWidth = width - 4;
         int fillWidth = static_cast<int>(barWidth * progress);
 
-        mvwhline(window, 2, 2, '░', barWidth);
+        mvwhline(window, 2, 2, '-', barWidth);
         for (int i = 0; i < fillWidth; ++i) {
-            mvwaddch(window, 2, 2 + i, '█');
+            mvwaddch(window, 2, 2 + i, '#');
         }
 
-        wrefresh(window);
+        wnoutrefresh(window);
     }
 
     bool handleInput(int key) override {

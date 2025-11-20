@@ -95,13 +95,11 @@ public:
 
     ~WhisperWrapper() override;
 
-    // 이동 생성자/대입 연산자
-    WhisperWrapper(WhisperWrapper&& other) noexcept;
-    WhisperWrapper& operator=(WhisperWrapper&& other) noexcept;
-
-    // 복사 금지
+    // 복사/이동 금지 (atomic 때문에)
     WhisperWrapper(const WhisperWrapper&) = delete;
     WhisperWrapper& operator=(const WhisperWrapper&) = delete;
+    WhisperWrapper(WhisperWrapper&&) = delete;
+    WhisperWrapper& operator=(WhisperWrapper&&) = delete;
 
     /**
      * @brief 전사 시작

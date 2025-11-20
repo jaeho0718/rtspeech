@@ -7,6 +7,7 @@
 #include <deque>
 #include <string>
 #include <sstream>
+#include <fstream>
 #include <regex>
 #include <algorithm>
 
@@ -133,7 +134,7 @@ public:
         // 상태 표시
         drawStatusLine();
 
-        wrefresh(window);
+        wnoutrefresh(window);
     }
 
     /**
@@ -363,7 +364,7 @@ private:
         int thumbPosition = static_cast<int>(scrollRatio * (scrollbarHeight - 1));
 
         for (int i = 0; i < scrollbarHeight; ++i) {
-            char scrollChar = (i == thumbPosition) ? '█' : '│';
+            char scrollChar = (i == thumbPosition) ? '#' : '|';
             mvwaddch(window, i + 1, width - 1, scrollChar);
         }
     }

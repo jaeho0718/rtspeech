@@ -37,6 +37,10 @@ private:
     std::filesystem::path selectedFile;
     ITranscriptionEngine::Language selectedLanguage;
 
+    // Observer 객체들을 멤버 변수로 저장 (함수가 끝나도 살아있도록)
+    std::shared_ptr<IObserver<TranscriptionEvent>> progressObserver;
+    std::shared_ptr<IObserver<TranscriptionEvent>> textViewObserver;
+
 public:
     RTSpeechApp() {
         // 기본 설정 초기화
@@ -87,9 +91,16 @@ private:
      * @brief UI 컴포넌트 설정
      */
     void setupUIComponents(TUIManager& tui) {
-        // 파일 탐색기 생성
+        // 화면 레이아웃 (80x24 기준)
+        // Row 0-1: 타이틀 + 구분선
+        // Row 2-17: 파일 탐색기 (왼쪽) + 정보 (오른쪽)
+        // Row 18-20: 진행바
+        // Row 21-22: 상태/로그
+        // Row 23: 상태바
+
+        // 파일 탐색기 생성 (왼쪽, row 2부터)
         auto* fileExplorer = tui.addWidget<FileExplorer>(
-            "file_explorer", 1, 3, 30, 15
+            "file_explorer", 0, 2, 35, 16
         );
 
         // 오디오 파일 필터 설정
@@ -100,16 +111,22 @@ private:
             ".mp3", ".wav", ".m4a", ".flac", ".ogg", ".aac"
         });
 
-        // 진행바 생성
+        // 파일 선택 콜백 설정
+        fileExplorer->setFileSelectedCallback([this, &tui](const std::filesystem::path& path) {
+            selectedFile = path;
+            tui.setState(UIState::LANGUAGE_SELECTION);
+        });
+
+        // 전사 결과 뷰 생성 (오른쪽, row 2부터)
+        auto* transcriptionView = tui.addWidget<ScrollableTextView>(
+            "transcription_view", 36, 2, 44, 16
+        );
+
+        // 진행바 생성 (하단)
         auto* progressBar = tui.addWidget<ProgressBar<float>>(
-            "progress_bar", 1, 20, 68, 3
+            "progress_bar", 0, 18, 80, 3
         );
         progressBar->setLabel("Ready");
-
-        // 전사 결과 뷰 생성
-        auto* transcriptionView = tui.addWidget<ScrollableTextView>(
-            "transcription_view", 1, 8, 68, 10
-        );
 
         // 시작 디렉터리 설정
         fileExplorer->navigateToDirectory(std::filesystem::current_path());
@@ -211,16 +228,25 @@ private:
             explicit TextViewObserver(TUIManager& t) : tui(t) {}
 
             void onUpdate(const TranscriptionEvent& event) override {
+                // 디버그 로그
+                std::ofstream logfile("/tmp/whisper_debug.log", std::ios::app);
+                logfile << "TextViewObserver::onUpdate called, type=" << event.type
+                        << ", has_segment=" << (event.segment.has_value() ? "yes" : "no") << std::endl;
+
                 if (event.type == TranscriptionEvent::SEGMENT_COMPLETED && event.segment) {
                     auto* textView = tui.getWidget<ScrollableTextView>("transcription_view");
+                    logfile << "  textView=" << (textView ? "valid" : "null") << std::endl;
                     if (textView) {
                         std::stringstream ss;
                         ss << "[" << formatTime(event.segment->startTime) << "] ";
                         ss << event.segment->text;
+                        logfile << "  Calling appendText: " << ss.str() << std::endl;
                         textView->appendText(ss.str());
                         tui.refresh();
+                        logfile << "  appendText done" << std::endl;
                     }
                 }
+                logfile.close();
             }
 
         private:
@@ -233,25 +259,21 @@ private:
             }
         };
 
-        auto progressObs = std::make_shared<ProgressObserver>(tui);
-        auto textObs = std::make_shared<TextViewObserver>(tui);
+        // Observer를 멤버 변수에 저장 (함수가 끝나도 살아있도록)
+        progressObserver = std::make_shared<ProgressObserver>(tui);
+        textViewObserver = std::make_shared<TextViewObserver>(tui);
 
-        transcriptionManager->attach(progressObs);
-        transcriptionManager->attach(textObs);
+        transcriptionManager->attach(progressObserver);
+        transcriptionManager->attach(textViewObserver);
     }
 
     /**
      * @brief 파일 선택 처리
      */
     void handleFileSelection(TUIManager& tui) {
-        auto* fileExplorer = tui.getWidget<FileExplorer>("file_explorer");
-        if (fileExplorer) {
-            auto selected = fileExplorer->getSelectedPath();
-            if (selected && std::filesystem::is_regular_file(*selected)) {
-                selectedFile = *selected;
-                tui.setState(UIState::LANGUAGE_SELECTION);
-            }
-        }
+        // 파일 선택 상태에서는 대기만 함
+        // 실제 파일 선택은 FileExplorer에서 Enter 키를 눌렀을 때 발생
+        // (수동으로 상태 전환 필요)
     }
 
     /**
@@ -286,6 +308,11 @@ private:
      * @brief 처리 중 상태 처리
      */
     void handleProcessing(TUIManager& tui) {
+        // 펜딩 이벤트 처리 (메인 스레드에서)
+        if (transcriptionManager) {
+            transcriptionManager->processPendingEvents();
+        }
+
         // 처리 완료 대기
         if (!transcriptionManager->isTranscribing()) {
             tui.setState(UIState::SAVE_DIALOG);

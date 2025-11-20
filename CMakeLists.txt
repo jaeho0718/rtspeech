@@ -43,7 +43,6 @@ set(CORE_SOURCES
 set(UI_SOURCES
     src/ui/TUIManager.cpp
     src/ui/FileExplorer.cpp
-    src/ui/ProgressBar.cpp
     src/ui/ScrollableTextView.cpp
 )
 
@@ -71,6 +70,8 @@ target_include_directories(rtspeech PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ui
     ${CMAKE_CURRENT_SOURCE_DIR}/src/utils
     ${CMAKE_CURRENT_SOURCE_DIR}/src/models
+    ${CMAKE_CURRENT_SOURCE_DIR}/lib/whisper.cpp/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/lib/whisper.cpp/ggml/include
     ${CURSES_INCLUDE_DIRS}
 )
 
@@ -102,13 +103,6 @@ install(TARGETS rtspeech
 install(DIRECTORY resources/
     DESTINATION share/rtspeech/resources
 )
-
-# 테스트 설정 (옵션)
-option(BUILD_TESTS "Build test programs" OFF)
-if(BUILD_TESTS)
-    enable_testing()
-    add_subdirectory(tests)
-endif()
 
 # 정보 출력
 message(STATUS "RTSpeech Configuration:")

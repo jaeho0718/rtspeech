@@ -9,6 +9,7 @@
 #include <optional>
 #include <algorithm>
 #include <set>
+#include <functional>
 
 namespace rtspeech {
 
@@ -48,6 +49,9 @@ private:
 
     // 현재 적용된 필터
     std::set<std::string> activeExtensions;
+
+    // 파일 선택 콜백
+    std::function<void(const std::filesystem::path&)> fileSelectedCallback;
 
 public:
     /**
@@ -129,6 +133,14 @@ public:
     void toggleHiddenFiles() {
         showHidden = !showHidden;
         refreshEntries();
+    }
+
+    /**
+     * @brief 파일 선택 콜백 설정
+     * @param callback 파일이 선택되었을 때 호출될 콜백
+     */
+    void setFileSelectedCallback(std::function<void(const std::filesystem::path&)> callback) {
+        fileSelectedCallback = callback;
     }
 
     /**

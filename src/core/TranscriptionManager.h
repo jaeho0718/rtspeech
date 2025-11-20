@@ -217,13 +217,17 @@ private:
     std::atomic<bool> isProcessing{false};
     std::atomic<bool> shouldStop{false};
 
-    std::mutex resultMutex;
+    mutable std::mutex resultMutex;
     TranscriptionResult<> currentResult;
 
     // 작업 큐 (Producer-Consumer 패턴)
     std::queue<std::filesystem::path> taskQueue;
     std::mutex queueMutex;
     std::condition_variable queueCV;
+
+    // 펜딩 이벤트 큐 (스레드 안전한 UI 업데이트용)
+    std::queue<TranscriptionEvent> pendingEvents;
+    mutable std::mutex eventsMutex;
 
 public:
     /**
@@ -300,6 +304,12 @@ public:
      * @return 모델 경로 목록
      */
     static std::vector<std::filesystem::path> getAvailableModels();
+
+    /**
+     * @brief 펜딩 이벤트 처리 (메인 스레드에서 호출)
+     * @brief 워커 스레드에서 생성된 이벤트를 메인 스레드에서 처리
+     */
+    void processPendingEvents();
 
 private:
     /**
