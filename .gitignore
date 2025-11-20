@@ -1,0 +1,29 @@
+# Build directories
+build/
+cmake-build-*/
+*.o
+*.a
+*.so
+*.dylib
+
+# Executables
+rtspeech
+*.exe
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+
+# Whisper models (large files)
+resources/models/*.bin
+resources/models/*.pt
+
+# Temporary files
+*.log
+*.tmp
