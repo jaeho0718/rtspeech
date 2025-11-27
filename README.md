@@ -58,6 +58,13 @@ rtspeech/
 2. **CMake**: 3.16 이상
 3. **NCurses**: TUI 라이브러리
 
+### windows
+해당 프로젝트는 리눅스 및 맥os에 최적화되어있어 윈도우에서 사용하기 위해서는 wsl2와 우분투를 설치하여 사용해야합니다.
+```bash
+sudo apt-get update
+sudo apt-get install -y cmake g++ libncurses5-dev libncursesw5-dev
+```
+
 #### macOS
 ```bash
 brew install cmake ncurses
