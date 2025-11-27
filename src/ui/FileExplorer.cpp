@@ -197,20 +197,21 @@ void FileExplorer::clearFilters() {
 }
 
 void FileExplorer::addRecentFile(const std::filesystem::path& path) {
-    // 중복 제거
-    recentFiles.remove(path);
+    // [문제 4] STL list를 활용한 최근 파일 관리
+    // - 먼저 리스트에서 path와 동일한 기존 항목을 제거 (중복 방지)
+    // - path를 리스트의 맨 앞에 추가
+    // - 리스트 크기가 maxRecentFiles를 초과하면 맨 뒤 요소를 제거
+    /* 빈칸 (4) - 시작 */
 
-    // 앞에 추가
-    recentFiles.push_front(path);
-
-    // 최대 개수 제한
-    while (recentFiles.size() > maxRecentFiles) {
-        recentFiles.pop_back();
-    }
+    /* 빈칸 (4) - 끝 */
 }
 
 void FileExplorer::sortEntries(SortBy criteria, bool ascending) {
-    auto comparator = [criteria, ascending](const FileEntry& a, const FileEntry& b) {
+    // [문제 3] 람다 comparator를 활용한 정렬
+    // - comparator 변수에 람다를 저장
+    // - criteria와 ascending을 캡처
+    // - FileEntry 타입의 a, b를 const 참조로 받음
+    /* 빈칸 (3-1) */ {
         // 디렉터리가 먼저
         if (a.isDirectory != b.isDirectory) {
             return a.isDirectory;
@@ -235,17 +236,21 @@ void FileExplorer::sortEntries(SortBy criteria, bool ascending) {
         return ascending ? result : !result;
     };
 
-    std::sort(entries.begin(), entries.end(), comparator);
+    // entries 벡터를 comparator를 사용하여 정렬
+    /* 빈칸 (3-2) */
 }
 
 std::vector<FileExplorer::FileEntry> FileExplorer::search(const std::string& pattern) const {
     std::vector<FileEntry> results;
 
-    std::copy_if(entries.begin(), entries.end(),
-        std::back_inserter(results),
-        [&pattern](const FileEntry& entry) {
-            return entry.displayName.find(pattern) != std::string::npos;
-        });
+    // [문제 5] copy_if와 람다를 활용한 검색
+    // - std::copy_if 알고리즘 사용
+    // - std::back_inserter를 사용하여 results에 추가
+    // - 람다로 조건 검사: displayName에 pattern이 포함되어 있으면 true
+    //   (힌트: string::find()가 std::string::npos가 아니면 포함된 것)
+    /* 빈칸 (5) - 시작 */
+
+    /* 빈칸 (5) - 끝 */
 
     return results;
 }

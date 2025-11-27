@@ -136,13 +136,14 @@ void TranscriptionManager::workerLoop() {
             break;
         }
 
-        if (!taskQueue.empty()) {
-            auto file = taskQueue.front();
-            taskQueue.pop();
-            lock.unlock();
+        // [문제 2] STL queue를 활용한 작업 처리 로직
+        // - 큐가 비어있지 않은지 확인
+        // - 큐의 맨 앞 요소를 가져와 file 변수에 저장
+        // - 큐에서 해당 요소를 제거
+        // - lock을 해제한 후 processFileInternal(file) 호출
+        /* 빈칸 (2) - 시작 */
 
-            processFileInternal(file);
-        }
+        /* 빈칸 (2) - 끝 */
     }
 }
 

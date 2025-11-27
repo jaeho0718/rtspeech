@@ -137,9 +137,10 @@ private:
      */
     void registerStateHandlers(TUIManager& tui) {
         // 파일 선택 상태 핸들러
-        tui.registerStateHandler(UIState::FILE_SELECTION, [this, &tui]() {
-            handleFileSelection(tui);
-        });
+        // [문제 1] 람다 함수 기본 문법
+        // - this와 tui를 캡처하고, handleFileSelection(tui)를 호출하는 람다를 작성하세요
+        // - 매개변수는 없고, 반환값도 없습니다
+        tui.registerStateHandler(UIState::FILE_SELECTION, /* 빈칸 (1) */);
 
         // 언어 선택 상태 핸들러
         tui.registerStateHandler(UIState::LANGUAGE_SELECTION, [this, &tui]() {

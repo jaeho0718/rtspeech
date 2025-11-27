@@ -1,28 +1,19 @@
 # RTSpeech - Real-Time Speech to Text Converter
 
 C++과 Whisper 모델을 활용한 실시간 음성-텍스트 변환 TUI 프로그램입니다.
-C++ 멘토링 학생들을 위한 교육 프로젝트로 객체지향 프로그래밍, STL, 템플릿을 활용합니다.
 
 ## 주요 기능
 
-- 📁 디렉터리 탐색 및 음성 파일 선택
-- 🌐 다국어 지원 (영어, 한국어)
-- ⏳ 실시간 처리 진행바
-- 📝 실시간 텍스트 전사 스크롤 뷰
-- 💾 다양한 형식으로 저장 (TXT, SRT, JSON)
+- 디렉터리 탐색 및 음성 파일 선택
+- 다국어 지원 (영어, 한국어)
+- 실시간 처리 진행바
+- 실시간 텍스트 전사 스크롤 뷰
 
 ## 기술 스택
 
-### 핵심 기술
 - **C++17**: 현대적인 C++ 표준
 - **Whisper.cpp**: OpenAI Whisper 모델의 C++ 구현
 - **NCurses**: Terminal UI 라이브러리
-
-### 설계 패턴
-- **Singleton Pattern**: TUIManager
-- **Observer Pattern**: 이벤트 처리 (템플릿 활용)
-- **Strategy Pattern**: TranscriptionEngine 교체 가능
-- **PIMPL Idiom**: WhisperWrapper 구현 은닉
 
 ### STL 활용
 - `std::vector`: 파일 목록 관리
@@ -126,60 +117,3 @@ make -j$(nproc)
 - `H`: 숨김 파일 표시 토글
 - `F1`: 도움말
 - `Q`: 종료
-
-## 교육적 특징
-
-### 1. 객체지향 프로그래밍
-- **캡슐화**: private 멤버와 public 인터페이스
-- **상속**: Widget 기반 클래스 계층구조
-- **다형성**: 가상 함수와 인터페이스
-- **추상화**: 인터페이스를 통한 구현 은닉
-
-### 2. STL 라이브러리 활용
-```cpp
-// 파일 필터링 예제 (algorithm 활용)
-std::vector<FileEntry> filtered;
-std::copy_if(entries.begin(), entries.end(),
-    std::back_inserter(filtered),
-    [this](const FileEntry& e) { return passesFilter(e); });
-
-// 정렬 예제
-std::sort(entries.begin(), entries.end(),
-    [](const FileEntry& a, const FileEntry& b) {
-        return a.displayName < b.displayName;
-    });
-```
-
-### 3. 템플릿 프로그래밍
-```cpp
-// 제네릭 옵저버 패턴
-template<typename EventType>
-class Observable {
-    void notify(const EventType& event);
-};
-
-// 타입 안전한 진행바
-template<typename ValueType>
-class ProgressBar : public Widget {
-    void setValue(ValueType value);
-};
-```
-
-## 확장 가능성
-
-- **다른 음성 인식 엔진 추가**: ITranscriptionEngine 인터페이스 구현
-- **새로운 UI 위젯**: Widget 클래스 상속
-- **추가 출력 형식**: TranscriptionResult에 메서드 추가
-- **플러그인 시스템**: 동적 라이브러리 로딩
-
-## 라이선스
-
-교육 목적 프로젝트입니다.
-
-## 기여
-
-C++ 학습자들의 기여를 환영합니다!
-- 코드 리뷰
-- 버그 수정
-- 기능 추가
-- 문서 개선
